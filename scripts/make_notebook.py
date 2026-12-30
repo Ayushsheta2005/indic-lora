@@ -66,7 +66,7 @@ print(json.dumps({k: v for k, v in out.items() if k != "runs"}, indent=2))"""),
 ("md", """## Larger base model (optional)
 Qwen3-1.7B with the same setting, one seed. It takes roughly three times as long as one seed above. Skip this cell if time is short."""),
 ("code", """BIG = "INDICLORA_BASE=Qwen/Qwen3-1.7B INDICLORA_REVISION=70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
-!{BIG} python -m indiclora.train --name gpu-1.7b --n {N} --epochs {EPOCHS} --seed 0 --rank 16 --lr 5e-4 --targets all --micro-batch 8
+!{BIG} python -m indiclora.train --name gpu-1.7b --n {N} --epochs {EPOCHS} --seed 0 --rank 16 --lr 5e-4 --targets all --micro-batch 4
 !{BIG} python -m indiclora.predict --system lora:gpu-1.7b --split tune --batch-size 64
 !{BIG} python -m indiclora.predict --system lora:gpu-1.7b --split test --batch-size 64
 if path_for("lora:gpu-1.7b", "test").exists():
