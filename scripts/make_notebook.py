@@ -12,27 +12,13 @@ Runs top to bottom on a free Colab or Kaggle GPU (T4, 16 GB).
 **Colab:** File → Upload notebook → pick this file. Runtime → Change runtime type → **T4 GPU** → Save. Then Runtime → **Run all**.
 **Kaggle:** Create → New Notebook → File → Import Notebook. In the right panel: Accelerator → **GPU T4 x2**, Internet → **On**. Then Run All.
 
-The first cell asks for `indic-lora.zip`. Make it on your Mac, inside the project folder:
-
-```bash
-git archive --format zip --output indic-lora.zip HEAD
-```
-
-On Colab an upload button appears. On Kaggle, first add the zip with *Add Input → Upload → New Dataset*.
+The first cell fetches the project from GitHub.
 If the session is cut off, run everything again: on Colab the finished steps are kept as long as the machine is alive."""),
-("code", """import glob, os, subprocess, sys, zipfile
-WORK = "/kaggle/working/indic-lora" if os.path.isdir("/kaggle") else "/content/indic-lora"
+("code", """import os
+KAGGLE = "KAGGLE_KERNEL_RUN_TYPE" in os.environ       # the /kaggle folder exists on Colab too
+WORK = "/kaggle/working/indic-lora" if KAGGLE else "/content/indic-lora"
 if not os.path.isdir(WORK):
-    found = glob.glob("/kaggle/input/**/indic-lora.zip", recursive=True) + glob.glob("indic-lora.zip")
-    folder = glob.glob("/kaggle/input/**/pyproject.toml", recursive=True)      # Kaggle may unpack the zip by itself
-    if found:
-        zipfile.ZipFile(found[0]).extractall(WORK)
-    elif folder:
-        import shutil; shutil.copytree(os.path.dirname(folder[0]), WORK)
-    else:
-        from google.colab import files
-        name = next(iter(files.upload()))
-        zipfile.ZipFile(name).extractall(WORK)
+    !git clone -q https://github.com/Ayushsheta2005/indic-lora {WORK}
 os.chdir(WORK)
 !pip install -q "transformers==TRANSFORMERS" "peft==PEFT" "accelerate>=1.10" scikit-learn
 !pip install -q --no-deps -e .
@@ -96,10 +82,10 @@ for s in SEEDS:
     !cp -r --parents runs/gpu-s{s}/adapter runs/gpu-s{s}/run.json out/
 !cp -r --parents runs/gpu-1.7b/adapter runs/gpu-1.7b/run.json out/ 2>/dev/null || true
 shutil.make_archive("gpu_results", "zip", "out")
-if os.path.isdir("/content"):
-    from google.colab import files; files.download("gpu_results.zip")
+if KAGGLE:
+    shutil.copy("gpu_results.zip", "/kaggle/working/"); print("Download gpu_results.zip from the Output panel")
 else:
-    shutil.copy("gpu_results.zip", "/kaggle/working/"); print("Download gpu_results.zip from the Output panel")"""),
+    from google.colab import files; files.download("gpu_results.zip")"""),
 ]
 
 
