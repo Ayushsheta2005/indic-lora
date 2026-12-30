@@ -17,8 +17,9 @@ def pick_device():
 
 
 def pick_dtype(device):
+    """bfloat16 where the chip has it, else float32. Not float16: on a T4, two of three runs turned into NaN."""
     if device == "cuda" and not torch.cuda.is_bf16_supported(including_emulation=False):
-        return torch.float16
+        return torch.float32
     return torch.float32 if device == "cpu" else torch.bfloat16
 
 

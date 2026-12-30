@@ -118,3 +118,26 @@ def test_replay_rows_score_the_answer_and_have_no_task_line(tok):
     scored = [t for t, l in zip(e["input_ids"], e["labels"]) if l != -100]
     text = "".join(tok.convert_ids_to_tokens(e["input_ids"]))
     assert len(scored) == MAX_ANSWER and "Classify" not in text and "who are you" in text
+
+
+def test_training_stops_when_the_loss_is_not_a_number(net, tok, tmp_path):
+    import copy
+
+    from transformers import TrainingArguments
+
+    from indiclora.train import StopOnNaN
+    model = copy.deepcopy(net)
+    with torch.no_grad():
+        next(model.parameters()).fill_(float("nan"))
+    args = TrainingArguments(output_dir=str(tmp_path), per_device_train_batch_size=2, max_steps=2, logging_steps=1, use_cpu=True,
+                             logging_nan_inf_filter=False, remove_unused_columns=False, report_to=[], save_strategy="no")
+    rows = [encode(tok, {"text": t, "intent": l}) for t, l in zip(TEXTS, LABELS)]
+    with pytest.raises(FloatingPointError, match="step 1"):
+        AnswerTrainer(model=model, args=args, train_dataset=rows, data_collator=Collator(tok.pad_token_id),
+                      callbacks=[StopOnNaN()]).train()
+
+
+def test_no_16_bit_floats_on_a_gpu_without_bfloat16(monkeypatch):
+    from indiclora.model import pick_dtype
+    monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda including_emulation=True: including_emulation)
+    assert pick_dtype("cuda") == torch.float32

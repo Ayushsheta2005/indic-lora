@@ -7,11 +7,12 @@ continues from its last checkpoint.
 """
 import argparse
 import json
+import math
 import time
 
 import torch
 from peft import LoraConfig, get_peft_model
-from transformers import Trainer, TrainingArguments, set_seed
+from transformers import Trainer, TrainerCallback, TrainingArguments, set_seed
 
 from . import BASE_MODEL, BASE_REVISION, ROOT, data
 from .model import load_tokenizer, pick_device, pick_dtype
@@ -66,6 +67,15 @@ class AnswerTrainer(Trainer):
         return (loss, out) if return_outputs else loss
 
 
+class StopOnNaN(TrainerCallback):
+    """A run whose loss is no longer a number is lost. Stop it, before it is saved or scored."""
+
+    def on_log(self, args, state, control, logs=None, **kwargs):
+        bad = [k for k in ("loss", "grad_norm") if not math.isfinite(float((logs or {}).get(k, 0)))]
+        if bad:
+            raise FloatingPointError(f"step {state.global_step}: {' and '.join(bad)} not finite, training stopped")
+
+
 def build_model(rank, alpha, seed, device, targets):
     from transformers import AutoModelForCausalLM
     set_seed(seed)
@@ -97,7 +107,7 @@ def train(name, n, rank=16, seed=0, epochs=3.0, lr=2e-4, batch_size=16, micro_ba
         per_device_train_batch_size=micro_batch,
         gradient_accumulation_steps=batch_size // micro_batch, torch_empty_cache_steps=10, warmup_steps=0.05, lr_scheduler_type="cosine", weight_decay=0.0,
         max_grad_norm=1.0, logging_steps=20, save_steps=200, save_total_limit=1, seed=seed, data_seed=seed,
-        train_sampling_strategy="group_by_length", fp16=(pick_dtype(device) == torch.float16),
+        train_sampling_strategy="group_by_length", logging_nan_inf_filter=False,
         dataloader_pin_memory=False, remove_unused_columns=False, report_to=[], disable_tqdm=True)
     examples = [e for e in (encode(tok, r) for r in rows) if len(e["input_ids"]) <= MAX_TOKENS]
     skipped = len(rows) - len(examples)
@@ -105,7 +115,7 @@ def train(name, n, rank=16, seed=0, epochs=3.0, lr=2e-4, batch_size=16, micro_ba
         from .replay import examples as chat_examples
         examples += chat_examples(tok, replay, seed)
     trainer = AnswerTrainer(model=model, args=args, train_dataset=examples,
-                            data_collator=Collator(tok.pad_token_id))
+                            data_collator=Collator(tok.pad_token_id), callbacks=[StopOnNaN()])
     resume = any(out.glob("checkpoint-*"))
     start = time.time()
     trainer.train(resume_from_checkpoint=resume or None)
