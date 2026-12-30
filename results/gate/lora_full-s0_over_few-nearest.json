@@ -1,0 +1,39 @@
+{
+  "candidate": "lora:full-s0",
+  "incumbent": "few-nearest",
+  "accepted": false,
+  "rule": {
+    "min_gain": 0.0,
+    "language_margin": 0.02,
+    "label_min_rows": 30,
+    "label_max_drop": 0.2,
+    "general_max_drop": 0.05
+  },
+  "checks": [
+    {
+      "check": "macro-F1 is better",
+      "passed": true,
+      "detail": "+0.103 [+0.068, +0.131]"
+    },
+    {
+      "check": "no loss in hi",
+      "passed": true,
+      "detail": "accuracy +0.083 [+0.058, +0.109]"
+    },
+    {
+      "check": "no loss in te",
+      "passed": true,
+      "detail": "accuracy +0.105 [+0.077, +0.133]"
+    },
+    {
+      "check": "no label collapses",
+      "passed": true,
+      "detail": "worst change -0.029 (social_post)"
+    },
+    {
+      "check": "general ability kept",
+      "passed": false,
+      "detail": "reading -0.118"
+    }
+  ]
+}

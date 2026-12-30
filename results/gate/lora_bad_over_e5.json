@@ -1,0 +1,39 @@
+{
+  "candidate": "lora:bad",
+  "incumbent": "e5",
+  "accepted": false,
+  "rule": {
+    "min_gain": 0.0,
+    "language_margin": 0.02,
+    "label_min_rows": 30,
+    "label_max_drop": 0.2,
+    "general_max_drop": 0.05
+  },
+  "checks": [
+    {
+      "check": "macro-F1 is better",
+      "passed": false,
+      "detail": "-0.744 [-0.772, -0.708]"
+    },
+    {
+      "check": "no loss in hi",
+      "passed": false,
+      "detail": "accuracy -0.736 [-0.765, -0.708]"
+    },
+    {
+      "check": "no loss in te",
+      "passed": false,
+      "detail": "accuracy -0.740 [-0.769, -0.711]"
+    },
+    {
+      "check": "no label collapses",
+      "passed": false,
+      "detail": "worst change -0.871 (play_podcasts)"
+    },
+    {
+      "check": "general ability kept",
+      "passed": false,
+      "detail": "reading -0.122"
+    }
+  ]
+}

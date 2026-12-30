@@ -1,0 +1,39 @@
+{
+  "candidate": "lora:full-s0",
+  "incumbent": "tfidf",
+  "accepted": false,
+  "rule": {
+    "min_gain": 0.0,
+    "language_margin": 0.02,
+    "label_min_rows": 30,
+    "label_max_drop": 0.2,
+    "general_max_drop": 0.05
+  },
+  "checks": [
+    {
+      "check": "macro-F1 is better",
+      "passed": false,
+      "detail": "-0.002 [-0.022, +0.029]"
+    },
+    {
+      "check": "no loss in hi",
+      "passed": true,
+      "detail": "accuracy +0.026 [+0.005, +0.047]"
+    },
+    {
+      "check": "no loss in te",
+      "passed": true,
+      "detail": "accuracy +0.002 [-0.020, +0.025]"
+    },
+    {
+      "check": "no label collapses",
+      "passed": true,
+      "detail": "worst change -0.039 (play_radio)"
+    },
+    {
+      "check": "general ability kept",
+      "passed": false,
+      "detail": "reading -0.118"
+    }
+  ]
+}

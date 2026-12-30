@@ -1,0 +1,39 @@
+{
+  "candidate": "lora:release",
+  "incumbent": "e5",
+  "accepted": false,
+  "rule": {
+    "min_gain": 0.0,
+    "language_margin": 0.02,
+    "label_min_rows": 30,
+    "label_max_drop": 0.2,
+    "general_max_drop": 0.05
+  },
+  "checks": [
+    {
+      "check": "macro-F1 is better",
+      "passed": false,
+      "detail": "+0.009 [-0.011, +0.039]"
+    },
+    {
+      "check": "no loss in hi",
+      "passed": true,
+      "detail": "accuracy +0.014 [-0.006, +0.034]"
+    },
+    {
+      "check": "no loss in te",
+      "passed": true,
+      "detail": "accuracy +0.029 [+0.004, +0.054]"
+    },
+    {
+      "check": "no label collapses",
+      "passed": true,
+      "detail": "worst change -0.073 (recommendation_events)"
+    },
+    {
+      "check": "general ability kept",
+      "passed": false,
+      "detail": "reading -0.053"
+    }
+  ]
+}

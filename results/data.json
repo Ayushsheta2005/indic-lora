@@ -1,0 +1,43 @@
+{
+  "source": "https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz",
+  "sha256": "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577",
+  "labels": 60,
+  "removed": {
+    "dev": {
+      "same sentence": 53,
+      "near-duplicate": 83,
+      "repeated inside the split": 19,
+      "same English source": 8
+    },
+    "train": {
+      "same sentence": 489,
+      "near-duplicate": 627,
+      "same English source": 40,
+      "repeated inside the split": 256
+    }
+  },
+  "rows": {
+    "test": {
+      "hi": 2974,
+      "te": 2974
+    },
+    "train": {
+      "hi": 10660,
+      "te": 10956
+    },
+    "tune": {
+      "hi": 975,
+      "te": 1002
+    },
+    "gate": {
+      "hi": 960,
+      "te": 966
+    }
+  },
+  "hash": {
+    "test": "3e57a01d330614fa",
+    "train": "362c8a04da142964",
+    "tune": "c1ac158c79fe7435",
+    "gate": "34758bca83765468"
+  }
+}

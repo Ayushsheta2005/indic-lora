@@ -1,0 +1,630 @@
+{
+ "system": "lora:full-s0",
+ "split": "test",
+ "wrong": 1010,
+ "rows": 5948,
+ "top_confusions": [
+  [
+   "general_quirky",
+   "qa_factoid",
+   46
+  ],
+  [
+   "calendar_query",
+   "calendar_set",
+   37
+  ],
+  [
+   "calendar_query",
+   "general_quirky",
+   26
+  ],
+  [
+   "general_quirky",
+   "news_query",
+   25
+  ],
+  [
+   "general_quirky",
+   "weather_query",
+   24
+  ],
+  [
+   "play_music",
+   "play_radio",
+   20
+  ],
+  [
+   "play_audiobook",
+   "play_music",
+   17
+  ],
+  [
+   "cooking_recipe",
+   "general_quirky",
+   17
+  ],
+  [
+   "calendar_remove",
+   "lists_remove",
+   13
+  ],
+  [
+   "calendar_query",
+   "recommendation_events",
+   13
+  ],
+  [
+   "calendar_set",
+   "general_quirky",
+   12
+  ],
+  [
+   "qa_definition",
+   "qa_factoid",
+   12
+  ]
+ ],
+ "same_area": 0.3188118811881188,
+ "error_rate_by_reviewer_agreement": {
+  "all reviewers agree": {
+   "rows": 4757,
+   "error_rate": 0.13222619297876814
+  },
+  "some doubt": {
+   "rows": 1057,
+   "error_rate": 0.3008514664143803
+  },
+  "most reject the label": {
+   "rows": 134,
+   "error_rate": 0.4701492537313433
+  }
+ },
+ "confidence": [
+  {
+   "at_least": 0,
+   "answered": 1.0,
+   "accuracy": 0.8301950235373234
+  },
+  {
+   "at_least": 0.5,
+   "answered": 0.9314055144586416,
+   "accuracy": 0.8698555956678701
+  },
+  {
+   "at_least": 0.8,
+   "answered": 0.796570275722932,
+   "accuracy": 0.9278176445757703
+  },
+  {
+   "at_least": 0.95,
+   "answered": 0.6514794889038332,
+   "accuracy": 0.9698064516129032
+  }
+ ],
+ "same_sentence": {
+  "both right": 2280,
+  "only Hindi right": 230,
+  "only Telugu right": 148,
+  "both wrong": 316
+ },
+ "versus_tfidf": {
+  "only this right": 414,
+  "only the other right": 314,
+  "both wrong": 696
+ },
+ "examples": [
+  {
+   "lang": "hi",
+   "gold": "alarm_query",
+   "predicted": "alarm_remove",
+   "confidence": 0.6,
+   "agree": 1.0,
+   "text": "जांचें कि अलार्म सुबह छह बजे के लिए सेट है या नहीं"
+  },
+  {
+   "lang": "hi",
+   "gold": "audio_volume_mute",
+   "predicted": "iot_wemo_off",
+   "confidence": 0.75,
+   "agree": 0.33,
+   "text": "बंद करो"
+  },
+  {
+   "lang": "hi",
+   "gold": "calendar_query",
+   "predicted": "datetime_query",
+   "confidence": 0.93,
+   "agree": 1.0,
+   "text": "क्या ये शुक्रवार है"
+  },
+  {
+   "lang": "hi",
+   "gold": "calendar_set",
+   "predicted": "alarm_set",
+   "confidence": 0.5,
+   "agree": 1.0,
+   "text": "बैठक से पहले अलर्ट भेजें"
+  },
+  {
+   "lang": "hi",
+   "gold": "calendar_set",
+   "predicted": "general_quirky",
+   "confidence": 0.91,
+   "agree": 1.0,
+   "text": "मुझे अपनी बहन के लिए उपहार खरीदना मत भूलने देना"
+  },
+  {
+   "lang": "hi",
+   "gold": "cooking_recipe",
+   "predicted": "lists_query",
+   "confidence": 0.94,
+   "agree": 0.33,
+   "text": "मेरी शॉपिंग की लिस्ट में जो सामग्री है उससे कोई रेसिपी बताओ"
+  },
+  {
+   "lang": "hi",
+   "gold": "email_addcontact",
+   "predicted": "email_sendemail",
+   "confidence": 0.9,
+   "agree": 1.0,
+   "text": "इस ईमेल पते को मेरे संपर्कों में जोड़ें और एक ईमेल भेजें"
+  },
+  {
+   "lang": "hi",
+   "gold": "email_sendemail",
+   "predicted": "calendar_set",
+   "confidence": 0.35,
+   "agree": 0.67,
+   "text": "के साथ प्रतिक्रिया"
+  },
+  {
+   "lang": "hi",
+   "gold": "general_quirky",
+   "predicted": "calendar_query",
+   "confidence": 0.82,
+   "agree": 1.0,
+   "text": "मेरे दोस्त का जन्मदिन कब आ रहा है"
+  },
+  {
+   "lang": "hi",
+   "gold": "general_quirky",
+   "predicted": "iot_coffee",
+   "confidence": 0.96,
+   "agree": 1.0,
+   "text": "हेलीकॉप्टर बन जाओ"
+  },
+  {
+   "lang": "hi",
+   "gold": "general_quirky",
+   "predicted": "qa_definition",
+   "confidence": 0.51,
+   "agree": 1.0,
+   "text": "आलू पराठा क्या है"
+  },
+  {
+   "lang": "hi",
+   "gold": "general_quirky",
+   "predicted": "qa_factoid",
+   "confidence": 0.89,
+   "agree": 1.0,
+   "text": "पृथ्वी गोल क्यों है"
+  },
+  {
+   "lang": "hi",
+   "gold": "general_quirky",
+   "predicted": "transport_query",
+   "confidence": 0.39,
+   "agree": 1.0,
+   "text": "समस्या को दूर करो"
+  },
+  {
+   "lang": "hi",
+   "gold": "iot_hue_lightchange",
+   "predicted": "iot_hue_lightdim",
+   "confidence": 0.98,
+   "agree": 0.67,
+   "text": "olly घर में डार्क कलर कर दो हलके की जगह"
+  },
+  {
+   "lang": "hi",
+   "gold": "iot_hue_lighton",
+   "predicted": "iot_hue_lightup",
+   "confidence": 0.63,
+   "agree": 0.67,
+   "text": "किचन की लाइट्स को जला दो"
+  },
+  {
+   "lang": "hi",
+   "gold": "lists_createoradd",
+   "predicted": "takeaway_order",
+   "confidence": 0.94,
+   "agree": 0.67,
+   "text": "मुझे स्थानीय दुकान से पिज़्ज़ा चाहिए"
+  },
+  {
+   "lang": "hi",
+   "gold": "lists_remove",
+   "predicted": "calendar_remove",
+   "confidence": 1.0,
+   "agree": 1.0,
+   "text": "मेरे कैलेंडर से मेरे कार की पेमेंट हटा दो"
+  },
+  {
+   "lang": "hi",
+   "gold": "music_query",
+   "predicted": "play_music",
+   "confidence": 0.53,
+   "agree": 1.0,
+   "text": "गीत शीर्षक"
+  },
+  {
+   "lang": "hi",
+   "gold": "news_query",
+   "predicted": "qa_factoid",
+   "confidence": 0.51,
+   "agree": 1.0,
+   "text": "मुझे बिटकॉइन की कीमत के बारे में सूचित रखें"
+  },
+  {
+   "lang": "hi",
+   "gold": "play_game",
+   "predicted": "calendar_set",
+   "confidence": 0.58,
+   "agree": 1.0,
+   "text": "शतरंज लॉन्च करें"
+  },
+  {
+   "lang": "hi",
+   "gold": "play_music",
+   "predicted": "music_settings",
+   "confidence": 0.53,
+   "agree": 1.0,
+   "text": "सभी धीमे संगीत गानों को चालू और फेरबदल करें"
+  },
+  {
+   "lang": "hi",
+   "gold": "play_radio",
+   "predicted": "play_music",
+   "confidence": 0.54,
+   "agree": 0.33,
+   "text": "चलाना"
+  },
+  {
+   "lang": "hi",
+   "gold": "qa_definition",
+   "predicted": "qa_factoid",
+   "confidence": 0.96,
+   "agree": 0.67,
+   "text": "सबसे बड़ा डेस्क क्या है"
+  },
+  {
+   "lang": "hi",
+   "gold": "qa_factoid",
+   "predicted": "qa_definition",
+   "confidence": 0.61,
+   "agree": 1.0,
+   "text": "क्या आप वास्तव में रूस को अलास्का से देख सकते हैं"
+  },
+  {
+   "lang": "hi",
+   "gold": "qa_maths",
+   "predicted": "qa_currency",
+   "confidence": 0.74,
+   "agree": 1.0,
+   "text": "चालीस डॉलर पर दस प्रतिशत की छूट क्या है"
+  },
+  {
+   "lang": "hi",
+   "gold": "recommendation_locations",
+   "predicted": "recommendation_events",
+   "confidence": 0.81,
+   "agree": 0.67,
+   "text": "मुझे भारत में घूमने के लिए कुछ बेहतरीन पर्यटन स्थल बताएं"
+  },
+  {
+   "lang": "hi",
+   "gold": "social_post",
+   "predicted": "iot_hue_lightchange",
+   "confidence": 0.09,
+   "agree": 1.0,
+   "text": "मैं टेस्को से नाखुश हूं कृपया मेरी मदद करें"
+  },
+  {
+   "lang": "hi",
+   "gold": "takeaway_query",
+   "predicted": "lists_remove",
+   "confidence": 0.95,
+   "agree": 0.67,
+   "text": "उपलब्ध louies को बाहर निकालें"
+  },
+  {
+   "lang": "hi",
+   "gold": "transport_query",
+   "predicted": "transport_traffic",
+   "confidence": 0.89,
+   "agree": 0.67,
+   "text": "बिना किसी यातायात में फंसे फरीदाबाद मेरे काम करने की जगह पंहुचने के सबसे तेज रास्ता कौन सा है"
+  },
+  {
+   "lang": "te",
+   "gold": "alarm_query",
+   "predicted": "alarm_remove",
+   "confidence": 0.78,
+   "agree": 1.0,
+   "text": "అన్ని అలారంలు రివ్యూ చేయి"
+  },
+  {
+   "lang": "te",
+   "gold": "audio_volume_mute",
+   "predicted": "audio_volume_up",
+   "confidence": 0.48,
+   "agree": 0.67,
+   "text": "మాట్లాడకు"
+  },
+  {
+   "lang": "te",
+   "gold": "calendar_query",
+   "predicted": "calendar_set",
+   "confidence": 0.92,
+   "agree": 1.0,
+   "text": "రేపటి కోసం ప్లాన్ చేయండి"
+  },
+  {
+   "lang": "te",
+   "gold": "calendar_query",
+   "predicted": "recommendation_events",
+   "confidence": 0.8,
+   "agree": 1.0,
+   "text": "వరంగల్‌ లో రాబోయే కచేరీలు ఏమిటి"
+  },
+  {
+   "lang": "te",
+   "gold": "calendar_set",
+   "predicted": "calendar_query",
+   "confidence": 0.76,
+   "agree": 1.0,
+   "text": "క్యాలెండర్‌లో రాబోయే ఈవెంట్‌లు"
+  },
+  {
+   "lang": "te",
+   "gold": "cooking_recipe",
+   "predicted": "calendar_query",
+   "confidence": 0.21,
+   "agree": 1.0,
+   "text": "ఇవ్వాళ ఏమిటి దానికి మేష్ చేసిన బంగాళదుంపలు కలుపు"
+  },
+  {
+   "lang": "te",
+   "gold": "datetime_query",
+   "predicted": "calendar_query",
+   "confidence": 0.33,
+   "agree": 0.67,
+   "text": "రెండు వేల ఇరవై రెండు సంవత్సరములో సంక్రాంతి పండగ ఎప్పుడు"
+  },
+  {
+   "lang": "te",
+   "gold": "email_query",
+   "predicted": "email_sendemail",
+   "confidence": 0.83,
+   "agree": 1.0,
+   "text": "ఇది చాలా ముఖ్యమైనది అయితే ప్రత్యుత్తరం పంపండి"
+  },
+  {
+   "lang": "te",
+   "gold": "email_sendemail",
+   "predicted": "email_addcontact",
+   "confidence": 0.85,
+   "agree": 1.0,
+   "text": "నేను ఇటీవల సేవ్ చేసిన డాక్యుమెంట్‌లతో నా కంపెనీ వర్కర్ కోసం ఇమెయిల్‌ను సృష్టించండి"
+  },
+  {
+   "lang": "te",
+   "gold": "general_quirky",
+   "predicted": "audio_volume_up",
+   "confidence": 0.35,
+   "agree": 0.67,
+   "text": "నేను అమ్మ తో మాట్లాడాలి"
+  },
+  {
+   "lang": "te",
+   "gold": "general_quirky",
+   "predicted": "calendar_set",
+   "confidence": 0.64,
+   "agree": 0.67,
+   "text": "ఇరవై ఆరు మార్చి లో జరగబోయే వార్షిక ఫంక్షన్ వివరాలను మీరు నాకు తెలియజేయగలరా"
+  },
+  {
+   "lang": "te",
+   "gold": "general_quirky",
+   "predicted": "lists_createoradd",
+   "confidence": 0.95,
+   "agree": 0.67,
+   "text": "నువ్వు నా కోసం షుగర్ ఫ్రీ డైట్‌ని క్రియేట్ చేయగలవా మరియు పదార్థాల కోసం షాపింగ్ లిస్ట్‌ని క్రియేట్ చేయగలవా"
+  },
+  {
+   "lang": "te",
+   "gold": "general_quirky",
+   "predicted": "qa_definition",
+   "confidence": 0.47,
+   "agree": 0.67,
+   "text": "దయచేసి విషయాన్ని పరిశీలించండి"
+  },
+  {
+   "lang": "te",
+   "gold": "general_quirky",
+   "predicted": "recommendation_movies",
+   "confidence": 0.99,
+   "agree": 1.0,
+   "text": "థియేటర్లలో తాజా సినిమాలు"
+  },
+  {
+   "lang": "te",
+   "gold": "iot_cleaning",
+   "predicted": "weather_query",
+   "confidence": 0.82,
+   "agree": 0.67,
+   "text": "దుమ్ము పీల్చుకుందాం"
+  },
+  {
+   "lang": "te",
+   "gold": "iot_hue_lightdim",
+   "predicted": "iot_hue_lightoff",
+   "confidence": 0.97,
+   "agree": 1.0,
+   "text": "లైట్లు ఆఫ్ చేయండి"
+  },
+  {
+   "lang": "te",
+   "gold": "iot_wemo_off",
+   "predicted": "qa_factoid",
+   "confidence": 0.14,
+   "agree": 1.0,
+   "text": "దయచేసి పవర్ డౌన్ చేయండి"
+  },
+  {
+   "lang": "te",
+   "gold": "lists_remove",
+   "predicted": "calendar_remove",
+   "confidence": 0.82,
+   "agree": 1.0,
+   "text": "ఈ వారము నేను చెయ్యవలసిన పనులు తీసివేయి"
+  },
+  {
+   "lang": "te",
+   "gold": "music_likeness",
+   "predicted": "music_query",
+   "confidence": 0.84,
+   "agree": 1.0,
+   "text": "అవును నేను పాట ప్లే చేయడంపై అభిప్రాయాన్ని సేవ్ చేయాలనుకుంటున్నాను మరియు ఆ పాటకు ఏ ప్లేయర్ మద్దతు ఇస్తుందో"
+  },
+  {
+   "lang": "te",
+   "gold": "music_settings",
+   "predicted": "play_radio",
+   "confidence": 0.98,
+   "agree": 1.0,
+   "text": "దయచేసి నువ్వు శంకర్ మహదేవన్ కోసం పండోర ఛానెల్ ని సృష్టించగలవా"
+  },
+  {
+   "lang": "te",
+   "gold": "news_query",
+   "predicted": "qa_currency",
+   "confidence": 0.95,
+   "agree": 1.0,
+   "text": "బిట్కోయిన్ రేటు గురించి నాకు చెబుతూ వుండు"
+  },
+  {
+   "lang": "te",
+   "gold": "play_audiobook",
+   "predicted": "play_music",
+   "confidence": 0.87,
+   "agree": 1.0,
+   "text": "నేను చివరిసారి వినడం ఆపివేసిన ప్రదేశం నుండి హ్యారీ పాటర్‌ని కొనసాగించు"
+  },
+  {
+   "lang": "te",
+   "gold": "play_music",
+   "predicted": "general_quirky",
+   "confidence": 0.32,
+   "agree": 0.67,
+   "text": "ఏడు సంవత్సరాలు"
+  },
+  {
+   "lang": "te",
+   "gold": "play_music",
+   "predicted": "play_audiobook",
+   "confidence": 0.59,
+   "agree": 1.0,
+   "text": "నువ్వు నా కోసం ఛోటే చోటే భయియోం కే ప్లే చేయాలి అని నేను కోరుకుంటున్నాను"
+  },
+  {
+   "lang": "te",
+   "gold": "play_podcasts",
+   "predicted": "play_audiobook",
+   "confidence": 0.76,
+   "agree": 1.0,
+   "text": "ముప్పై సెకన్లు వెనుకకు వెళ్ళండి"
+  },
+  {
+   "lang": "te",
+   "gold": "play_radio",
+   "predicted": "play_music",
+   "confidence": 0.7,
+   "agree": 1.0,
+   "text": "సరే గూగుల్ ప్లే నూట ఆరు పాయింట్ ఏడు"
+  },
+  {
+   "lang": "te",
+   "gold": "qa_factoid",
+   "predicted": "calendar_query",
+   "confidence": 0.46,
+   "agree": 1.0,
+   "text": "చాలా మంది సెలబ్రిటీలు ఎక్కడ సమావేశమవుతారు"
+  },
+  {
+   "lang": "te",
+   "gold": "qa_factoid",
+   "predicted": "general_quirky",
+   "confidence": 0.72,
+   "agree": 1.0,
+   "text": "కీర్తి సురేష్ ఏమి కొత్త సినిమాలో పని చేస్తోంది"
+  },
+  {
+   "lang": "te",
+   "gold": "qa_factoid",
+   "predicted": "weather_query",
+   "confidence": 0.7,
+   "agree": 1.0,
+   "text": "సమంత నాగ చైతన్యను విడిచిపెట్టిందా"
+  },
+  {
+   "lang": "te",
+   "gold": "recommendation_events",
+   "predicted": "general_quirky",
+   "confidence": 0.4,
+   "agree": 1.0,
+   "text": "ఈత"
+  },
+  {
+   "lang": "te",
+   "gold": "recommendation_movies",
+   "predicted": "qa_factoid",
+   "confidence": 0.43,
+   "agree": 1.0,
+   "text": "నంది నామినీ నామినీ చిత్రాన్ని కనుగొనండి"
+  },
+  {
+   "lang": "te",
+   "gold": "social_query",
+   "predicted": "email_query",
+   "confidence": 0.22,
+   "agree": 1.0,
+   "text": "సాంఘిక ప్రసార మాధ్యమం"
+  },
+  {
+   "lang": "te",
+   "gold": "takeaway_query",
+   "predicted": "takeaway_order",
+   "confidence": 0.16,
+   "agree": 1.0,
+   "text": "పారడైజ్ హోటల్ తీసుకెళ్ళడం ఇస్తుందో లేదో ప్లీజ్ రుడ్ఢీ చేయి"
+  },
+  {
+   "lang": "te",
+   "gold": "transport_query",
+   "predicted": "transport_traffic",
+   "confidence": 0.55,
+   "agree": 1.0,
+   "text": "బాగ్‌మతి ఎక్స్‌ప్రెస్ రావడానికి ఎంత సమయం పడుతుంది"
+  },
+  {
+   "lang": "te",
+   "gold": "weather_query",
+   "predicted": "qa_factoid",
+   "confidence": 0.93,
+   "agree": 1.0,
+   "text": "శాంతిభద్రతలకు సంబంధించి నగరం ఎంత సురక్షితంగా ఉంది"
+  }
+ ]
+}

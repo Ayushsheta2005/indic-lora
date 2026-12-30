@@ -1,0 +1,18 @@
+[project]
+name = "indiclora"
+version = "0.1.0"
+description = "LoRA fine-tuning of a small open LLM for Hindi and Telugu intent classification, with a release gate"
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.6", "transformers>=5.0", "peft>=0.18", "accelerate>=1.10",
+  "scikit-learn>=1.5", "numpy>=2.0", "matplotlib>=3.9", "pyarrow>=17",
+]
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools]
+packages = ["indiclora"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
