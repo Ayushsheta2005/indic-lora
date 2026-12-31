@@ -7,6 +7,12 @@ from indiclora.gate import decide
 
 LABELS = [f"l{i}" for i in range(10)]
 ROWS = [{"id": str(i), "lang": lang, "intent": LABELS[i % 10]} for i in range(800) for lang in ("hi", "te")]
+def test_reading_is_compared_with_the_model_the_run_started_from():
+    from indiclora.general import base_file
+    assert base_file("lora_gpu-s0").name == base_file().name == "base.json"
+    assert base_file("lora_gpu-1.7b").name == base_file("Qwen/Qwen3-1.7B").name == "base-1.7b.json"
+
+
 GENERAL = {"base": [1, 0] * 100, "candidate": [1, 0] * 100}
 
 

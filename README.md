@@ -1,14 +1,15 @@
 # indic-lora
 
-**When is fine-tuning a small language model worth it for Hindi and Telugu?** LoRA on Qwen3-0.6B for sorting voice-assistant requests into
+**When is fine-tuning a small language model worth it for Hindi and Telugu?** LoRA on Qwen3-0.6B and Qwen3-1.7B for sorting voice-assistant requests into
 60 intents, compared with cheap classifiers and good prompts, with a release gate that decides whether an adapter may ship.
 
 - **It did not beat the best cheap classifier.** The rule set before training was: win against every baseline, on the same 8,000 labelled sentences. LoRA scores
   74.6% macro-F1; logistic regression on e5 sentence vectors scores 75.0%.
-- **With all 21,616 sentences it is slightly ahead, on one seed.** The best adapter reaches 80.6% macro-F1 and 83.3% accuracy. The e5 classifier reaches 78.9% and 81.5%.
-- **It clearly beats prompting the same model:** with all the data, +10.1 points over the 8 most similar examples in the prompt and +62 over no examples.
-- **The release gate refused both adapters trained on all the data, including the best one.** Plain LoRA pushed English reading comprehension from 46% down to 26%, where 25% is guessing, and the
-  intent score showed nothing wrong. Mixing ordinary chat into training brought English back to 44%, but Hindi stayed low (34% to 22%), so the gate still said no.
+- **With all 21,616 sentences, model size decides.** On the 0.6B model plain LoRA ties with e5 over three seeds (79.1% against 78.9%). On the 1.7B model it is clearly ahead:
+  **82.7% macro-F1 and 85.9% accuracy**, +3.8 points [+2.4, +5.2] over e5. That is one seed.
+- **It clearly beats prompting the same model:** at 0.6B with all the data, +10.1 points over the 8 most similar examples in the prompt and +62 over no examples.
+- **The release gate refused both 0.6B adapters trained on all the data on the laptop, including the best one.** Plain LoRA pushed English reading comprehension from 46% down to 26%, where 25% is guessing, and the
+  intent score showed nothing wrong. The 1.7B adapter has the same damage (54% to 26%). Mixing ordinary chat into training brought English back to 44%, but Hindi stayed low (34% to 22%), so the gate still said no.
 
 ![Macro-F1 against the number of training sentences](docs/learning_curve.png)
 
@@ -27,7 +28,7 @@ Official MASSIVE test set, 2,974 requests per language, both languages together.
 | e5 vectors + logistic regression | **75.0** [73.1, 77.3] | 78.9 | −0.4 [−1.8, +1.0] |
 | LoRA on Qwen3-0.6B | 74.6 [72.7, 76.8] | 78.7 | |
 
-**All 21,616 rows, and prompting.** Two adapters, one seed each. The last column compares with the better one, "LoRA + chat rows".
+**All 21,616 rows, and prompting.** The last column compares with the best 0.6B adapter, "LoRA + chat rows". Plain LoRA has three seeds, the two bold rows one each.
 
 | System | Macro-F1 | Accuracy | LoRA + chat rows is ahead by, macro-F1 |
 |---|---:|---:|---:|
@@ -37,14 +38,19 @@ Official MASSIVE test set, 2,974 requests per language, both languages together.
 | Qwen3-0.6B, 8 most similar examples | 70.6 [68.5, 72.9] | 74.2 | +10.1 [+8.3, +11.8] |
 | TF-IDF + logistic regression | 78.0 [76.0, 80.0] | 81.3 | +2.6 [+1.0, +4.4] |
 | e5 vectors + logistic regression | 78.9 [76.8, 81.4] | 81.5 | +1.7 [+0.2, +3.0] |
-| LoRA on Qwen3-0.6B | 79.1 [77.1, 81.5] | 83.0 | +1.5 [+0.2, +2.7] |
-| **LoRA + 3,000 chat rows** | **80.6** [78.6, 82.8] | **83.3** | |
+| LoRA on Qwen3-0.6B, three seeds | 79.1 [77.2, 81.3] | 82.9 | +1.5 [+0.4, +2.7] |
+| **LoRA on Qwen3-0.6B + 3,000 chat rows** | **80.6** [78.6, 82.8] | **83.3** | |
+| **LoRA on Qwen3-1.7B** | **82.7** [80.7, 85.3] | **85.9** | −2.1 [−3.5, −0.9] |
 
-Read the small gaps with care. The intervals cover the choice of test sentences, not the luck of one training run, and plain LoRA only tied with e5 (+0.2 [−1.3, +1.7]).
+Read the small gaps with care. The intervals cover the choice of test sentences, not the luck of one training run, and plain LoRA
+on the 0.6B model only tied with e5 (+0.1 [−1.3, +1.5]). Its three seeds scored 79.6, 79.4 and 78.2; a fourth run on the laptop scored 79.1.
 The accuracy lead of LoRA + chat rows over e5 is +1.7 points [+0.7, +2.7].
 
-LoRA + chat rows: 84.2% accuracy in Hindi, 82.3% in Telugu. Published accuracy on the same test set, for encoders trained on all rows without removing overlaps:
-XLM-R 85.8% / 84.5% ([MASSIVE paper](https://arxiv.org/abs/2204.08582)). So a small language model does not beat a good encoder here.
+The 1.7B model beats everything else here: +3.8 [+2.4, +5.2] over e5, +4.7 [+3.2, +6.7] over TF-IDF and +3.6 [+2.6, +4.8] over the 0.6B model with the same training.
+It was not compared with prompting the 1.7B model itself.
+
+Accuracy in Hindi and Telugu: 84.2% / 82.3% for LoRA + chat rows, 86.9% / 84.9% for the 1.7B model. Published accuracy on the same test set, for encoders trained on all rows without removing overlaps:
+XLM-R 85.8% / 84.5% ([MASSIVE paper](https://arxiv.org/abs/2204.08582)). So the 0.6B model stays behind a good encoder, and the 1.7B model is about level with it.
 
 ### How much data does it need?
 
@@ -74,25 +80,28 @@ Reading comprehension (Belebele, 200 questions per language, guessing gives 25%)
 
 | | English | Hindi | Telugu | Hindi text loss | Telugu text loss |
 |---|---:|---:|---:|---:|---:|
-| Base model | 46.0 | 34.0 | 29.0 | 1.71 | 1.32 |
-| LoRA, all rows | 26.5 | 22.0 | 25.0 | 8.21 | 8.47 |
+| Qwen3-0.6B, untouched | 46.0 | 34.0 | 29.0 | 1.71 | 1.32 |
+| LoRA, all rows (laptop seed) | 26.5 | 22.0 | 25.0 | 8.21 | 8.47 |
+| LoRA, all rows (average of three GPU seeds) | 27.2 | 23.8 | 24.7 | 9.84 | 10.02 |
 | LoRA, all rows + 3,000 chat rows | 44.0 | 22.5 | 26.5 | 2.13 | 1.43 |
 | Pilot: LoRA, 2,000 rows + 300 chat rows | 57.5 | 37.0 | 30.0 | 1.95 | 1.47 |
+| Qwen3-1.7B, untouched | 54.0 | 32.5 | 28.0 | 1.42 | 1.04 |
+| LoRA on Qwen3-1.7B, all rows | 26.5 | 26.0 | 26.5 | 7.37 | 7.53 |
 
-Plain LoRA: yes, badly. The chat rows are question-answer pairs from the Aya dataset. They repaired most of the damage to Hindi and Telugu text and to English reading, but not
+Plain LoRA: yes, badly, and the larger model is no safer: the adapter with the best intent score also reads at guessing level. The chat rows are question-answer pairs from the Aya dataset. They repaired most of the damage to Hindi and Telugu text and to English reading, but not
 Hindi reading, and English text loss stayed high (5.05 against 4.04). The pilot had looked like a full fix. Ten times more training probably undid part of it.
 
 The gate allows a fall of 5 points on average over the three languages. LoRA + chat rows fell 5.3, so it is **refused**. That is close to the line, and 200 questions per
 language cannot settle it (95% interval: −11.8 to +1.3), but the limit was fixed before training and stays. More chat rows, or fewer steps, are the next thing to try.
 
-### Expected, not run yet
+### Where it was run
 
-Estimates, not results. They are replaced when [`notebooks/train_gpu.ipynb`](notebooks/train_gpu.ipynb) has been run.
+The three all-rows seeds and the 1.7B model were trained on a free Kaggle machine (Tesla T4, 32-bit floats) with [`notebooks/train_gpu.ipynb`](notebooks/train_gpu.ipynb): about 70 minutes
+per seed and 3 hours 10 minutes for the 1.7B model. Everything else was trained on an Apple M5 laptop, and all test answers were produced there. As a check, one adapter was scored on both
+machines: 1,966 of 1,977 answers were the same.
 
-| Run | Expected on test | Why |
-|---|---|---|
-| LoRA, all rows, three seeds | 78 to 80 macro-F1, 82 to 84 accuracy | One measured seed gave 79.1 / 83.0. Three seeds at 8,000 rows differed by 0.3 points |
-| Qwen3-1.7B, all rows | 80 to 83 macro-F1, 83 to 86 accuracy | Larger model, same data. The published encoders reach 84.5 to 86.2, which looks like the ceiling of this dataset |
+A first GPU run in 16-bit floats failed: two of three seeds turned into NaN halfway through training. The code now uses 32-bit floats on GPUs without bfloat16 and stops at the first NaN.
+See change 9 in [`PLAN.md`](PLAN.md).
 
 ## Where it fails
 
@@ -167,7 +176,7 @@ The whole study: `scripts/study.py`, stages `tune`, `choose`, `curve`, `pilot`, 
 ## Limits
 
 - Clean text, one short request at a time. No speech-recognition errors, no Hindi in Latin letters.
-- The all-rows LoRA results are one seed each. No adapter passed the release gate.
+- The 1.7B and chat-row results are one seed each. No adapter passed the release gate. The GPU ones were not put to it, but would fail: reading fell by 10 to 12 points and the limit is 5.
 - Qwen may have seen MASSIVE during pretraining. That can't be checked. Its low score without examples suggests it did not learn the labels.
 - Some labels have only a few test rows (one has 2), so macro-F1 is noisy. That is why accuracy stands next to it.
 

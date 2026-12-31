@@ -56,8 +56,9 @@ def decide(rows, new, old, labels, general=None, rule=RULE, iters=ITERS):
 
 def general_results(system):
     """Stored answers of the base model and the candidate on the reading questions, or None."""
+    from .general import base_file
     folder = ROOT / "results" / "general"
-    base, cand = folder / "base.json", folder / (system.replace(":", "_") + ".json")
+    base, cand = base_file(system), folder / (system.replace(":", "_") + ".json")
     if not (base.exists() and cand.exists()):
         return None
     flat = lambda f: [x for lang in ("en", *LANGS) for x in json.loads(f.read_text())["belebele"][lang]]

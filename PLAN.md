@@ -129,3 +129,8 @@ All made on the tune split, before test was touched.
    2,020 and 800 and scored near zero; seed 1 trained normally and scored 78.8 macro-F1 and 82.8 accuracy on test. Training now uses 32-bit floats on such GPUs and stops at the first
    NaN. Colab then shut the machine down before the repeated seeds were scored, and all files of that run were lost. So all three seeds are trained again in 32 bits, and only those
    will be reported. Written after seed 1's score was seen, before any 32-bit run was scored.
+   *Second GPU run (Kaggle, 32 bits):* no NaN, every run reached its last step. Scoring test on the T4 ran out of memory at 128 messages per batch, because one message has 596 tokens. The
+   saved adapters were scored on the laptop instead, once. Test: 79.1 macro-F1 and 82.9 accuracy over three seeds, and 82.7 / 85.9 for Qwen3-1.7B. A repeat of the notebook was started by
+   accident while its scoring was being fixed; its scores are not used, which was decided before any of the test scores above were seen.
+10. **Reading check for the 1.7B model.** Added after its test score was seen. It is compared with the untouched 1.7B model, not with the 0.6B one. *Result:* the same damage. English reading fell
+    from 54% to 26.5%, on average 11.8 points over the three languages. The gate would refuse it.

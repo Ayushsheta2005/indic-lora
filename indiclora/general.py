@@ -19,6 +19,12 @@ FLORES = {"en": "eng_Latn", "hi": "hin_Deva", "te": "tel_Telu"}
 PER_LANG = 200
 
 
+def base_file(run=""):
+    """Stored answers of the untouched model that a run started from."""
+    big = "1.7b" in run.lower()
+    return ROOT / "results" / "general" / ("base-1.7b.json" if big else "base.json")
+
+
 def _fetch(url, name):
     path = ROOT / "data" / "raw" / "general" / name
     if not path.exists():
@@ -78,25 +84,27 @@ def text_loss(model, tok, lang, batch_size=8):
     return total / count
 
 
-def check(model, tok):
-    return {"belebele": {l: belebele(model, tok, l) for l in FLORES},
-            "text_loss": {l: round(text_loss(model, tok, l), 4) for l in FLORES}}
+def check(model, tok, batch_size=16):
+    return {"belebele": {l: belebele(model, tok, l, batch_size) for l in FLORES},
+            "text_loss": {l: round(text_loss(model, tok, l, max(1, batch_size // 2)), 4) for l in FLORES}}
 
 
 def main():
     import argparse
 
+    from . import BASE_MODEL
     from .model import load_model, load_tokenizer
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--run", help="run name; leave out for the base model")
     p.add_argument("--adapter", help="adapter folder, if it is not runs/<name>/adapter")
+    p.add_argument("--batch-size", type=int, default=16)
     a = p.parse_args()
     adapter = a.adapter or (ROOT / "runs" / a.run / "adapter" if a.run else None)
-    out = ROOT / "results" / "general" / (f"lora_{a.run}.json" if a.run else "base.json")
+    out = ROOT / "results" / "general" / (f"lora_{a.run}.json" if a.run else base_file(BASE_MODEL).name)
     if out.exists():
         print(out.stem, "already done")
         return
-    result = check(load_model(adapter), load_tokenizer())
+    result = check(load_model(adapter), load_tokenizer(), a.batch_size)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result) + "\n")
     print(out.stem, {l: sum(v) / len(v) for l, v in result["belebele"].items()}, result["text_loss"])

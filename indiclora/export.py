@@ -61,10 +61,11 @@ print(classify(["कल सुबह सात बजे मुझे जगा 
 
 
 def general_line(run):
+    from .general import base_file
     folder = ROOT / "results" / "general"
     if not (folder / f"lora_{run}.json").exists():
         return "Effect on other text not measured."
-    base, new = (json.loads((folder / f"{n}.json").read_text())["belebele"] for n in ("base", f"lora_{run}"))
+    base, new = (json.loads(f.read_text())["belebele"] for f in (base_file(run), folder / f"lora_{run}.json"))
     pct = lambda d: "/".join(f"{100 * sum(d[l]) / len(d[l]):.0f}" for l in ("en", "hi", "te"))
     return (f"With it switched on, reading comprehension (Belebele, 200 questions each in English/Hindi/Telugu, 25% is guessing) "
             f"is {pct(new)}% against {pct(base)}% for the base model.")

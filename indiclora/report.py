@@ -18,6 +18,8 @@ MAIN = [f"lora:main-s{s}" for s in SEEDS]
 LOW = [f"lora:n500-s{s}" for s in SEEDS]
 CHAT = ["lora:release"]
 FULL = [f"lora:full-s{s}" for s in SEEDS]
+GPU = [f"lora:gpu-s{s}" for s in SEEDS]
+BIG = ["lora:gpu-1.7b"]
 
 
 def done(system, split):
@@ -51,8 +53,8 @@ def test_summary():
                f"**LoRA, {n:,} rows**": MAIN,
                "**LoRA, all rows**": [s for s in FULL if done(s, "test")],
                "**LoRA, all rows + chat rows**": CHAT,
-               "LoRA, all rows, 3 seeds (GPU)": [f"lora:gpu-s{s}" for s in SEEDS],
-               "LoRA on Qwen3-1.7B, all rows (GPU)": ["lora:gpu-1.7b"]}
+               "LoRA, all rows, 3 seeds (GPU)": GPU,
+               "LoRA on Qwen3-1.7B, all rows (GPU)": BIG}
     systems = {k: v for k, v in systems.items() if v and all(done(s, "test") for s in v)}
     gold = [r["intent"] for r in rows]
     boot = Bootstrap([r["id"] for r in rows], gold, names)
@@ -121,6 +123,28 @@ def test_summary():
     return {"systems": systems_out, **out, "per_label": per}, main, low, labels
 
 
+def gpu_table():
+    """The GPU runs against the systems trained on the same rows."""
+    rows, names = data.load("test"), data.labels()
+    boot = Bootstrap([r["id"] for r in rows], [r["intent"] for r in rows], names)
+    mine = {"LoRA, 3 seeds": GPU, "LoRA on Qwen3-1.7B": BIG}
+    others = {"8 nearest examples": ["few-nearest"], "TF-IDF + LR": ["tfidf"], "e5 + LR": ["e5"], "LoRA, laptop seed": FULL[:1],
+              "LoRA + chat rows": CHAT, "LoRA, 3 seeds": GPU}
+    out, lines = {}, []
+    for name, members in mine.items():
+        if not all(done(m, "test") for m in members):
+            continue
+        preds = get(members, "test", rows)
+        for other, theirs in others.items():
+            if theirs == members or not all(done(m, "test") for m in theirs):
+                continue
+            their = get(theirs, "test", rows)
+            f1, acc = boot.diff(preds, their), boot.diff(preds, their, "accuracy")
+            out[f"{name} minus {other}"] = {"macro_f1": f1, "accuracy": acc}
+            lines.append([name, other, fmt(f1, True), fmt(acc, True)])
+    return out, table(["GPU run", "Compared with", "Gain, macro-F1", "Gain, accuracy"], lines) if lines else ""
+
+
 def tune_tables():
     rows, names = data.load("tune"), data.labels()
     boot = Bootstrap([r["id"] for r in rows], [r["intent"] for r in rows], names)
@@ -154,19 +178,18 @@ def tune_tables():
 
 
 def general_table():
-    from .general import FLORES
+    from .general import FLORES, PER_LANG, base_file
     rows, raw = [], {}
-    base = json.loads((ROOT / "results" / "general" / "base.json").read_text())["belebele"]
     # the same 200 questions in every language, so questions are resampled, not single answers
-    draw = np.random.default_rng(0).integers(0, len(base["en"]), (10_000, len(base["en"])))
+    draw = np.random.default_rng(0).integers(0, PER_LANG, (10_000, PER_LANG))
     for f in sorted((ROOT / "results" / "general").glob("*.json")):
-        d = json.loads(f.read_text())
+        d, base = json.loads(f.read_text()), json.loads(base_file(f.stem).read_text())["belebele"]
         raw[f.stem] = {"belebele": {l: sum(v) / len(v) for l, v in d["belebele"].items()}, "text_loss": d["text_loss"]}
         change = np.mean([np.subtract(d["belebele"][l], base[l], dtype=float) for l in FLORES], axis=0)
         lo, hi = np.percentile(change[draw].mean(axis=1), [2.5, 97.5])
         raw[f.stem]["reading_change"] = ci = {"point": float(change.mean()), "lo": float(lo), "hi": float(hi)}
         rows.append([f.stem, *(f"{100 * raw[f.stem]['belebele'][l]:.1f}" for l in FLORES),
-                     "" if f.stem == "base" else fmt(ci, True), *(f"{d['text_loss'][l]:.2f}" for l in FLORES)])
+                     "" if f.stem.startswith("base") else fmt(ci, True), *(f"{d['text_loss'][l]:.2f}" for l in FLORES)])
     return raw, table(["Model", "Reading en", "hi", "te", "Average change", "Text loss en", "hi", "te"], rows)
 
 
@@ -177,7 +200,8 @@ def main():
     if all(done(m, "test") for m in MAIN):
         t, main_table, low, labels = test_summary()
         summary["test"] = t
-        parts = ["## Test", main_table, *(["## Test, 500 training rows", low] if low else []), *parts, "## LoRA with all rows, per label, worst first (test)", labels]
+        t["gpu"], gpu = gpu_table()
+        parts = ["## Test", main_table, *(["## Test, GPU runs with all rows", gpu] if gpu else []), *(["## Test, 500 training rows", low] if low else []), *parts, "## LoRA with all rows, per label, worst first (test)", labels]
     if (ROOT / "results" / "general").exists():
         summary["general"], g = general_table()
         parts += ["## General ability", g]
