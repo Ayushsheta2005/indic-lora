@@ -25,7 +25,20 @@ if not os.path.isdir(WORK):
 os.chdir(WORK)
 !pip install -q "transformers==TRANSFORMERS" "peft==PEFT" "accelerate>=1.10" scikit-learn
 !pip install -q --no-deps -e .
-!nvidia-smi --query-gpu=name,memory.total --format=csv"""),
+!nvidia-smi --query-gpu=name,memory.total --format=csv
+# continue from an earlier Kaggle run, if its output was added as input (Add Input -> Your Work)
+import glob, shutil
+for old in glob.glob("/kaggle/input/**/runs/gpu-*/run.json", recursive=True):
+    old = old.split("/runs/gpu-")[0]
+    if old.endswith(("/results", "/out")):
+        continue
+    for part in ("runs", "results/preds", "results/general", "results/runs"):
+        for f in glob.glob(f"{old}/{part}/**/*gpu*", recursive=True):
+            to = os.path.relpath(f, old)
+            if not os.path.exists(to):
+                os.makedirs(os.path.dirname(to), exist_ok=True)
+                (shutil.copytree if os.path.isdir(f) else shutil.copy)(f, to)
+print("already trained:", sorted(glob.glob("runs/gpu-*/run.json")))"""),
 ("md", "## Data and tests\nThe same cleaning as on the laptop. The hashes must match `results/data.json` from the repo."),
 ("code", """import json
 before = json.load(open("results/data.json"))["hash"]
@@ -36,7 +49,7 @@ assert json.load(open("results/data.json"))["hash"] == before, "the data differs
 !python -c "from indiclora import general as g; print([len(g.questions(l)) + len(g.sentences(l)) for l in g.FLORES])\""""),
 ("md", """## Train, then score at once
 One job per seed and one for the larger Qwen3-1.7B. Every job trains, answers tune and test, and checks reading, so a finished seed is never lost.
-With two GPUs (Kaggle) two jobs run side by side. On one T4 a seed takes about 50 minutes and the larger model about 3 hours.
+With two GPUs (Kaggle) two jobs run side by side. On one T4 a seed takes 50 to 70 minutes and the larger model about 3 hours.
 Run the cell again to continue after an interruption. If a loss turns into NaN, that job stops and says so."""),
 ("code", """import queue, threading, time, torch
 EPOCHS, SEEDS, N = 3, [0, 1, 2], 21616
@@ -44,14 +57,15 @@ SETTING = f"--n {N} --epochs {EPOCHS} --rank 16 --lr 5e-4 --targets all"      # 
 BIG = {"INDICLORA_BASE": "Qwen/Qwen3-1.7B", "INDICLORA_REVISION": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"}
 
 def steps(name, seed, micro, batch):
+    # the longest test message has 596 tokens: a batch of 128 of those does not fit on a T4 in 32 bits
     return [f"train --name {name} --seed {seed} {SETTING} --micro-batch {micro}",
             f"predict --system lora:{name} --split tune --batch-size {batch}",
             f"predict --system lora:{name} --split test --batch-size {batch}"]
 
 jobs = queue.Queue()
 for s in SEEDS:
-    jobs.put((f"gpu-s{s}", {}, steps(f"gpu-s{s}", s, 16, 128) + [f"general --run gpu-s{s}"]))
-jobs.put(("gpu-1.7b", BIG, steps("gpu-1.7b", 0, 4, 64)))        # delete this line if time is short
+    jobs.put((f"gpu-s{s}", {}, steps(f"gpu-s{s}", s, 16, 32) + [f"general --run gpu-s{s}"]))
+jobs.put(("gpu-1.7b", BIG, steps("gpu-1.7b", 0, 4, 16)))        # delete this line if time is short
 
 def worker(gpu):
     # one GPU per process: with two visible, the Trainer would double the batch
@@ -68,7 +82,8 @@ def worker(gpu):
             print(f"GPU {gpu}  {name}  {step.split()[0]}  {(time.time() - start) / 60:.0f} min  {'ok' if code == 0 else 'FAILED'}", flush=True)
             if code:
                 print(open(f"{name}.log").read()[-1500:], flush=True)
-                break
+                if step.startswith("train"):
+                    break
 
 workers = [threading.Thread(target=worker, args=(g,)) for g in range(torch.cuda.device_count())]
 [w.start() for w in workers]
@@ -83,6 +98,7 @@ gold = [r["intent"] for r in rows]
 boot = Bootstrap([r["id"] for r in rows], gold, names)
 DONE = [s for s in SEEDS if path_for(f"lora:gpu-s{s}", "test").exists()]
 print("finished seeds:", DONE, "of", SEEDS)
+assert DONE, "no seed has been scored; see the gpu-*.log files"
 full = [answers(f"lora:gpu-s{s}", "test", rows) for s in DONE]
 out = {"n": N, "epochs": EPOCHS, "seeds": DONE, "macro_f1": boot.ci(full), "accuracy": boot.ci(full, "accuracy"),
        "accuracy_by_language": {}, "gain_over": {}, "runs": [json.load(open(f"runs/gpu-s{s}/run.json")) for s in DONE]}
@@ -101,8 +117,7 @@ print(json.dumps({k: v for k, v in out.items() if k != "runs"}, indent=2))"""),
                "run": json.load(open("runs/gpu-1.7b/run.json"))}, open("results/gpu_1.7b.json", "w"), indent=2)
     print(open("results/gpu_1.7b.json").read()[:600])"""),
 ("md", "## Take the results home\nUnzip the file in the project folder on your Mac, then run `python -m indiclora.report` there."),
-("code", """import shutil
-os.makedirs("out", exist_ok=True)
+("code", """os.makedirs("out", exist_ok=True)
 !cp --parents gpu-*.log out/
 !cp -r --parents results/gpu_*.json results/preds/*/lora_gpu* results/general/lora_gpu* results/runs/gpu* out/
 for s in DONE:
