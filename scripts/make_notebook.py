@@ -9,12 +9,15 @@ The laptop trained one seed on all 21,616 rows. This notebook trains **three see
 and writes `results/gpu_*.json`.
 Runs top to bottom on a free Colab or Kaggle GPU (T4, 16 GB).
 
+**Kaggle is the better place:** it runs in the background with your laptop closed. Free Colab stopped our first run after about 4 hours.
+
 **Colab:** File → Upload notebook → pick this file. Runtime → Change runtime type → **T4 GPU** → Save. Then Runtime → **Run all**.
-**Kaggle:** Create → New Notebook → File → Import Notebook. In the right panel: Accelerator → **GPU T4 x2**, Internet → **On**. Then Run All.
+**Kaggle:** Create → New Notebook → File → Import Notebook. In the right panel: Accelerator → **GPU T4 x2**, Internet → **On**. Then **Save Version → Save & Run All**.
+When it is done, download `gpu_results.zip` from the Output tab.
 
 The first cell fetches the project from GitHub.
 If the session is cut off, run everything again: on Colab the finished steps are kept as long as the machine is alive."""),
-("code", """import os
+("code", """import os, subprocess, sys
 KAGGLE = "KAGGLE_KERNEL_RUN_TYPE" in os.environ       # the /kaggle folder exists on Colab too
 WORK = "/kaggle/working/indic-lora" if KAGGLE else "/content/indic-lora"
 if not os.path.isdir(WORK):
@@ -28,32 +31,61 @@ os.chdir(WORK)
 before = json.load(open("results/data.json"))["hash"]
 !python -m indiclora.data > /dev/null
 assert json.load(open("results/data.json"))["hash"] == before, "the data differs from the laptop's"
-!pip install -q pytest && python -m pytest -q"""),
-("md", "## Time one short run first\nPrints an estimate for the full job before you commit to it."),
-("code", """import time
+!pip install -q pytest && python -m pytest -q
+# fetch the reading questions once, before two jobs want them at the same time
+!python -c "from indiclora import general as g; print([len(g.questions(l)) + len(g.sentences(l)) for l in g.FLORES])\""""),
+("md", """## Train, then score at once
+One job per seed and one for the larger Qwen3-1.7B. Every job trains, answers tune and test, and checks reading, so a finished seed is never lost.
+With two GPUs (Kaggle) two jobs run side by side. On one T4 a seed takes about 50 minutes and the larger model about 3 hours.
+Run the cell again to continue after an interruption. If a loss turns into NaN, that job stops and says so."""),
+("code", """import queue, threading, time, torch
 EPOCHS, SEEDS, N = 3, [0, 1, 2], 21616
-SETTING = "--rank 16 --lr 5e-4 --targets all --micro-batch 16"      # the setting chosen on the laptop
-!python -m indiclora.train --name gpu-timing --n 1600 --max-steps 60 {SETTING}
-t = json.load(open("runs/gpu-timing/run.json"))
-steps = N * EPOCHS // 16
-print(f"about {t['seconds'] / 60 * steps / 60:.0f} minutes per seed, {len(SEEDS)} seeds")"""),
-("md", "## Train\nEach seed saves checkpoints. Run the cell again to continue after an interruption."),
-("code", """for s in SEEDS:
-    !python -m indiclora.train --name gpu-s{s} --n {N} --epochs {EPOCHS} --seed {s} {SETTING}"""),
-("md", "## Score on test, once"),
-("code", """for s in SEEDS:
-    !python -m indiclora.predict --system lora:gpu-s{s} --split tune --batch-size 128
-    !python -m indiclora.predict --system lora:gpu-s{s} --split test --batch-size 128
-    !python -m indiclora.general --run gpu-s{s}"""),
+SETTING = f"--n {N} --epochs {EPOCHS} --rank 16 --lr 5e-4 --targets all"      # the setting chosen on the laptop
+BIG = {"INDICLORA_BASE": "Qwen/Qwen3-1.7B", "INDICLORA_REVISION": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"}
+
+def steps(name, seed, micro, batch):
+    return [f"train --name {name} --seed {seed} {SETTING} --micro-batch {micro}",
+            f"predict --system lora:{name} --split tune --batch-size {batch}",
+            f"predict --system lora:{name} --split test --batch-size {batch}"]
+
+jobs = queue.Queue()
+for s in SEEDS:
+    jobs.put((f"gpu-s{s}", {}, steps(f"gpu-s{s}", s, 16, 128) + [f"general --run gpu-s{s}"]))
+jobs.put(("gpu-1.7b", BIG, steps("gpu-1.7b", 0, 4, 64)))        # delete this line if time is short
+
+def worker(gpu):
+    # one GPU per process: with two visible, the Trainer would double the batch
+    while True:
+        try:
+            name, env, todo = jobs.get_nowait()
+        except queue.Empty:
+            return
+        for step in todo:
+            start = time.time()
+            log = open(f"{name}.log", "a")
+            code = subprocess.call([sys.executable, "-u", "-m", *f"indiclora.{step}".split()], stdout=log, stderr=log,
+                                   env={**os.environ, **env, "CUDA_VISIBLE_DEVICES": str(gpu)})
+            print(f"GPU {gpu}  {name}  {step.split()[0]}  {(time.time() - start) / 60:.0f} min  {'ok' if code == 0 else 'FAILED'}", flush=True)
+            if code:
+                print(open(f"{name}.log").read()[-1500:], flush=True)
+                break
+
+workers = [threading.Thread(target=worker, args=(g,)) for g in range(torch.cuda.device_count())]
+[w.start() for w in workers]
+[w.join() for w in workers]
+!grep -h "macro-F1" gpu-*.log"""),
+("md", "## Summary"),
 ("code", """from indiclora import data
 from indiclora.metrics import Bootstrap
 from indiclora.predict import answers, path_for
 rows, names = data.load("test"), data.labels()
 gold = [r["intent"] for r in rows]
 boot = Bootstrap([r["id"] for r in rows], gold, names)
-full = [answers(f"lora:gpu-s{s}", "test", rows) for s in SEEDS]
-out = {"n": N, "epochs": EPOCHS, "seeds": SEEDS, "macro_f1": boot.ci(full), "accuracy": boot.ci(full, "accuracy"),
-       "accuracy_by_language": {}, "gain_over": {}, "runs": [json.load(open(f"runs/gpu-s{s}/run.json")) for s in SEEDS]}
+DONE = [s for s in SEEDS if path_for(f"lora:gpu-s{s}", "test").exists()]
+print("finished seeds:", DONE, "of", SEEDS)
+full = [answers(f"lora:gpu-s{s}", "test", rows) for s in DONE]
+out = {"n": N, "epochs": EPOCHS, "seeds": DONE, "macro_f1": boot.ci(full), "accuracy": boot.ci(full, "accuracy"),
+       "accuracy_by_language": {}, "gain_over": {}, "runs": [json.load(open(f"runs/gpu-s{s}/run.json")) for s in DONE]}
 for lang in ("hi", "te"):
     at = [i for i, r in enumerate(rows) if r["lang"] == lang]
     b = Bootstrap([rows[i]["id"] for i in at], [gold[i] for i in at], names)
@@ -63,13 +95,7 @@ for system in ("e5", "tfidf", "few-nearest"):
         out["gain_over"][system] = boot.diff(full, answers(system, "test", rows))
 json.dump(out, open("results/gpu_full.json", "w"), indent=2)
 print(json.dumps({k: v for k, v in out.items() if k != "runs"}, indent=2))"""),
-("md", """## Larger base model (optional)
-Qwen3-1.7B with the same setting, one seed. It takes roughly three times as long as one seed above. Skip this cell if time is short."""),
-("code", """BIG = "INDICLORA_BASE=Qwen/Qwen3-1.7B INDICLORA_REVISION=70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
-!{BIG} python -m indiclora.train --name gpu-1.7b --n {N} --epochs {EPOCHS} --seed 0 --rank 16 --lr 5e-4 --targets all --micro-batch 4
-!{BIG} python -m indiclora.predict --system lora:gpu-1.7b --split tune --batch-size 64
-!{BIG} python -m indiclora.predict --system lora:gpu-1.7b --split test --batch-size 64
-if path_for("lora:gpu-1.7b", "test").exists():
+("code", """if path_for("lora:gpu-1.7b", "test").exists():
     big = answers("lora:gpu-1.7b", "test", rows)
     json.dump({"macro_f1": boot.ci(big), "accuracy": boot.ci(big, "accuracy"), "gain_over_0.6b": boot.diff(big, full),
                "run": json.load(open("runs/gpu-1.7b/run.json"))}, open("results/gpu_1.7b.json", "w"), indent=2)
@@ -77,8 +103,9 @@ if path_for("lora:gpu-1.7b", "test").exists():
 ("md", "## Take the results home\nUnzip the file in the project folder on your Mac, then run `python -m indiclora.report` there."),
 ("code", """import shutil
 os.makedirs("out", exist_ok=True)
+!cp --parents gpu-*.log out/
 !cp -r --parents results/gpu_*.json results/preds/*/lora_gpu* results/general/lora_gpu* results/runs/gpu* out/
-for s in SEEDS:
+for s in DONE:
     !cp -r --parents runs/gpu-s{s}/adapter runs/gpu-s{s}/run.json out/
 !cp -r --parents runs/gpu-1.7b/adapter runs/gpu-1.7b/run.json out/ 2>/dev/null || true
 shutil.make_archive("gpu_results", "zip", "out")

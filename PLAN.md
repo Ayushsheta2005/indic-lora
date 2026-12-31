@@ -125,3 +125,7 @@ All made on the tune split, before test was touched.
 8. **The low-data claim gets its own check.** On tune, LoRA's clearest lead is at 500 rows (52% against 46% for e5). That was one seed, found while looking at
    tune, so it is only a hypothesis. Two more seeds at 500 rows are trained, and LoRA, e5 and TF-IDF with 500 rows are scored on test once. Written before
    any 500-row system was scored on test. *Result:* confirmed for macro-F1 (+4.5 over e5), not for accuracy (−2.1).
+9. **GPU runs: 32-bit floats and two repeated seeds.** The first Colab run (31 Dec 2026) used 16-bit floats, because the T4 has no bfloat16. Seeds 0 and 2 turned into NaN at steps
+   2,020 and 800 and scored near zero; seed 1 trained normally and scored 78.8 macro-F1 and 82.8 accuracy on test. Training now uses 32-bit floats on such GPUs and stops at the first
+   NaN. Colab then shut the machine down before the repeated seeds were scored, and all files of that run were lost. So all three seeds are trained again in 32 bits, and only those
+   will be reported. Written after seed 1's score was seen, before any 32-bit run was scored.
